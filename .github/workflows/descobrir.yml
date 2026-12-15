@@ -1,0 +1,57 @@
+name: Descobrir produtos
+on:
+  schedule:
+    - cron: "23 6 * * *"   # todo dia às 03:23 (Brasília): +POR_DIA produtos em cada categoria
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "meta (completa até a meta), diario (+20 por categoria) ou busca (termo específico)"
+        default: "meta"
+      meta:
+        description: "Produtos por tema (natal, casa, tecnologia)"
+        default: "70"
+      busca:
+        description: "Modo busca: o que procurar (ex.: tinta acrílica 24 cores)"
+        default: ""
+      tema:
+        description: "Modo busca: categoria (ex.: arte-pintura, casa, tecnologia)"
+        default: ""
+      qtd:
+        description: "Modo busca: quantos produtos adicionar"
+        default: "5"
+permissions:
+  contents: write
+concurrency:
+  group: radar
+  cancel-in-progress: false
+jobs:
+  descobrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+      ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+      META_POR_TEMA: ${{ github.event.inputs.meta || '70' }}
+      MODO: ${{ github.event_name == 'schedule' && 'diario' || github.event.inputs.modo || 'meta' }}
+      POR_DIA: "20"
+      PRAZO_MIN: "20"       # a descoberta para em 20 min; sobra tempo à atualização de preços e à poda
+      LIMITE_TOTAL: "1000"
+      BUSCA: ${{ github.event.inputs.busca }}
+      TEMA: ${{ github.event.inputs.tema }}
+      QTD: ${{ github.event.inputs.qtd || '5' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python scripts/descobrir_produtos.py
+      # commits do bot não disparam outros workflows: já atualiza os preços aqui
+      - run: python scripts/atualizar_precos.py
+      # mantém só os maiores descontos de cada categoria, no máximo 1000 produtos
+      - run: python scripts/podar_catalogo.py
+      - run: python scripts/montar_vitrine.py
+      - name: Salvar
+        if: always()
+        run: |
+          git config user.name "radar-de-preco[bot]"; git config user.email "radar-de-preco@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || { git commit -m "catálogo: produtos descobertos pelo radar ${BUSCA:+(busca: $BUSCA)}"; git pull --rebase -X theirs origin main; git push; }

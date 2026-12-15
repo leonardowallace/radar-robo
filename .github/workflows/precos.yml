@@ -1,0 +1,49 @@
+name: Atualizar preços
+
+# Repositório público: minutos de Actions grátis e sem limite mensal.
+on:
+  schedule:
+    - cron: "17 3,9,15,21 * * *"   # 4x por dia: 00h, 06h, 12h e 18h (Brasília)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "data/catalogo.json"        # edição pelo painel /admin roda na hora
+      - ".github/workflows/precos.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Consultar preços (6 em paralelo)
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+        run: python scripts/atualizar_precos.py
+      - name: Podar (maiores descontos, só quem não subiu nos últimos 7 dias)
+        run: python scripts/podar_catalogo.py
+      - name: Montar vitrine
+        run: python scripts/montar_vitrine.py
+      - name: Salvar
+        if: always()
+        run: |
+          git config user.name "radar-de-preco[bot]"
+          git config user.email "radar-de-preco@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "Nada mudou."; else
+            git commit -m "dados: preços $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git pull --rebase -X theirs origin main
+            git push
+          fi
