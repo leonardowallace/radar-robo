@@ -1,5 +1,5 @@
 {
-  "executado_em": "2026-12-16T12:53:26+00:00",
+  "executado_em": "2026-12-16T22:39:46+00:00",
   "metodo": "cartão do link curto + catálogo (/products), 4 em paralelo",
   "cadastrados": 520,
   "atualizados": 0,
@@ -8,13 +8,13 @@
   "pelo_cartao": 0,
   "sem_afiliado": 520,
   "erros": {
-    "ofertas_403": 506,
-    "404": 14
+    "ofertas_403": 505,
+    "404": 15
   },
   "diagnostico": {
     "erro_exemplo": {
       "status": 403,
-      "produto": "MLB59390645",
+      "produto": "MLB75984863",
       "error": null,
       "message": "At least one policy returned UNAUTHORIZED.",
       "cause": null,
