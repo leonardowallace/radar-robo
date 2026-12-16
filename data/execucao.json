@@ -1,10 +1,14 @@
 {
-  "executado_em": "2026-11-15T16:20:49+00:00",
-  "metodo": "cartão do link curto + catálogo (/products)",
-  "cadastrados": 540,
-  "atualizados": 528,
-  "indisponiveis": 2,
-  "falhas": 10,
+  "executado_em": "2026-12-16T12:48:50+00:00",
+  "metodo": "cartão do link curto + catálogo (/products), 4 em paralelo",
+  "cadastrados": 520,
+  "atualizados": 0,
+  "indisponiveis": 0,
+  "falhas": 520,
   "pelo_cartao": 0,
-  "sem_afiliado": 10
+  "sem_afiliado": 520,
+  "erros": {
+    "ofertas_403": 506,
+    "404": 14
+  }
 }
