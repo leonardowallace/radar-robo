@@ -43,6 +43,7 @@ PARALELO = int(os.environ.get("PARALELO", "6"))  # consultas simultâneas: ~6x m
 UA = "radar-de-preco/1.1 (+github.com/leonardowallace/radar-robo)"
 NAVEGADOR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 NO_ACTIONS = bool(os.environ.get("GITHUB_ACTIONS"))
+DIAG: dict = {}  # primeiro erro da API, para diagnóstico em execucao.json
 
 
 def anotar(nivel: str, msg: str) -> None:
@@ -141,6 +142,9 @@ def consultar_produto(prod: str, item_id: str | None, token: str) -> dict:
         time.sleep(PAUSA)
         if offset == 0:
             st_ofertas = st
+            if st != 200 and isinstance(ofertas, dict) and "erro_exemplo" not in DIAG:
+                DIAG["erro_exemplo"] = {"status": st, "produto": prod,
+                                         **{k: ofertas.get(k) for k in ("error", "message", "cause", "code")}}
         lote = (ofertas or {}).get("results") if isinstance(ofertas, dict) else None
         if st != 200 or not lote:
             break
@@ -423,6 +427,8 @@ def main() -> None:
         if p.get("ultimo_erro") is not None:
             erros[str(p["ultimo_erro"])] = erros.get(str(p["ultimo_erro"]), 0) + 1
     resumo["erros"] = erros
+    if DIAG:
+        resumo["diagnostico"] = DIAG
     EXECUCAO.write_text(json.dumps(resumo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     anotar("notice", "radar: " + json.dumps(resumo, ensure_ascii=False))
     if entradas and ok == 0:
