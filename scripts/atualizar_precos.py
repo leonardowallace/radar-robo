@@ -135,9 +135,12 @@ def consultar_produto(prod: str, item_id: str | None, token: str) -> dict:
     # Todas as ofertas do produto (paginado). A página /p/ do Mercado Livre mostra
     # a melhor oferta (buy box), que na prática é a mais barata entre as novas.
     res: list = []
+    st_ofertas = None
     for offset in range(0, 200, 50):
         st, ofertas = http("GET", f"{API}/products/{prod}/items?limit=50&offset={offset}", token)
         time.sleep(PAUSA)
+        if offset == 0:
+            st_ofertas = st
         lote = (ofertas or {}).get("results") if isinstance(ofertas, dict) else None
         if st != 200 or not lote:
             break
@@ -149,6 +152,9 @@ def consultar_produto(prod: str, item_id: str | None, token: str) -> dict:
         "titulo": info.get("name"),
         "imagem": (fotos[0].get("secure_url") or fotos[0].get("url") or "").replace("http://", "https://") if fotos else None,
     }
+    if st_ofertas != 200 and st_ofertas != 404:
+        # erro da API (bloqueio, limite, instabilidade) não é "indisponível": mantém o preço anterior
+        return {"erro": f"ofertas_{st_ofertas}"}
     melhor = escolher_oferta(res)
     if not melhor:
         return {**base, "status": "inactive", "preco": None}
@@ -411,6 +417,12 @@ def main() -> None:
               "atualizados": ok, "indisponiveis": fora, "falhas": falhas,
               "pelo_cartao": sum(1 for p in produtos if p.get("oferta") == "cartao_do_link"),
               "sem_afiliado": sum(1 for p in produtos if not (p.get("afiliado") or {}).get("matt_tool"))}
+    EXECUCAO.write_text(json.dumps(resumo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    erros = {}
+    for p in produtos:
+        if p.get("ultimo_erro") is not None:
+            erros[str(p["ultimo_erro"])] = erros.get(str(p["ultimo_erro"]), 0) + 1
+    resumo["erros"] = erros
     EXECUCAO.write_text(json.dumps(resumo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     anotar("notice", "radar: " + json.dumps(resumo, ensure_ascii=False))
     if entradas and ok == 0:

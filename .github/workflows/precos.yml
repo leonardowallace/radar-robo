@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "17 3,9,15,21 * * *"   # 4x por dia: 00h, 06h, 12h e 18h (Brasília)
   workflow_dispatch:
+    inputs:
+      paralelo:
+        description: "Consultas simultâneas (1 = uma de cada vez)"
+        default: "4"
   push:
     branches: [main]
     paths:
@@ -31,6 +35,7 @@ jobs:
         env:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          PARALELO: ${{ github.event.inputs.paralelo || '4' }}
         run: python scripts/atualizar_precos.py
       - name: Podar (maiores descontos, só quem não subiu nos últimos 7 dias)
         run: python scripts/podar_catalogo.py
