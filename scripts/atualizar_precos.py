@@ -118,6 +118,20 @@ def pegar_token() -> str:
     if not cid or not secret:
         anotar("error", "faltam ML_CLIENT_ID / ML_CLIENT_SECRET nos Secrets do repositório")
         sys.exit(1)
+    # Token de usuário (local/token.json, criado por scripts/autorizar_ml.py) tem prioridade:
+    # desde dez/2026 o ML recusa o token de aplicativo na consulta de ofertas.
+    arq = Path(__file__).resolve().parent.parent / "local" / "token.json"
+    if arq.exists():
+        salvo = json.loads(arq.read_text(encoding="utf-8"))
+        status, resp = http("POST", f"{API}/oauth/token", data={
+            "grant_type": "refresh_token", "client_id": cid, "client_secret": secret,
+            "refresh_token": salvo["refresh_token"],
+        })
+        if status == 200 and isinstance(resp, dict) and resp.get("refresh_token"):
+            salvo["refresh_token"] = resp["refresh_token"]  # o ML troca o refresh a cada uso
+            arq.write_text(json.dumps(salvo), encoding="utf-8")
+            return resp["access_token"]
+        anotar("warning", f"token de usuário falhou ({status}); rode local\\autorizar-ml.bat de novo")
     status, resp = http("POST", f"{API}/oauth/token", data={
         "grant_type": "client_credentials", "client_id": cid, "client_secret": secret,
     })

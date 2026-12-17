@@ -1,7 +1,7 @@
 name: Descobrir produtos
 on:
-  schedule:
-    - cron: "23 6 * * *"   # todo dia às 03:23 (Brasília): +POR_DIA produtos em cada categoria
+  # Agendamento desligado em 17/12/2026: o ML exige token de usuário, que fica só no PC
+  # (local/token.json). O motor é o PC (local/ligar-reserva.bat). Aqui só roda à mão.
   workflow_dispatch:
     inputs:
       modo:
