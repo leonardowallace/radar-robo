@@ -1,20 +1,20 @@
 {
-  "executado_em": "2026-12-17T11:52:03+00:00",
-  "metodo": "cartão do link curto + catálogo (/products), 6 em paralelo",
-  "cadastrados": 520,
+  "executado_em": "2026-12-17T11:53:54+00:00",
+  "metodo": "cartão do link curto + catálogo (/products), 4 em paralelo",
+  "cadastrados": 516,
   "atualizados": 0,
   "indisponiveis": 0,
-  "falhas": 520,
+  "falhas": 516,
   "pelo_cartao": 0,
-  "sem_afiliado": 520,
+  "sem_afiliado": 516,
   "erros": {
-    "ofertas_403": 505,
+    "ofertas_403": 501,
     "404": 15
   },
   "diagnostico": {
     "erro_exemplo": {
       "status": 403,
-      "produto": "MLB75984863",
+      "produto": "MLB62099324",
       "error": null,
       "message": "At least one policy returned UNAUTHORIZED.",
       "cause": null,
