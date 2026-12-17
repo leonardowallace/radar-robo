@@ -33,8 +33,6 @@ jobs:
         run: python scripts/atualizar_precos.py
       - name: Podar (maiores descontos, só quem não subiu nos últimos 7 dias)
         run: python scripts/podar_catalogo.py
-      - name: Montar vitrine
-        run: python scripts/montar_vitrine.py
       - name: Salvar
         if: always()
         run: |

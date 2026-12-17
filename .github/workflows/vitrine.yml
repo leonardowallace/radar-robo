@@ -1,0 +1,45 @@
+name: Curar vitrine (mais vendidos)
+
+# Escolhe sozinho os produtos da vitrine pelos mais vendidos de cada categoria do ML.
+# Sem preço: o ML bloqueia a consulta de ofertas para este app desde dez/2026.
+on:
+  schedule:
+    - cron: "41 8 * * *"   # todo dia às 05:41 (Brasília)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/catalogo.json"          # destaque marcado no painel entra na hora
+      - "scripts/curar_vitrine.py"
+      - ".github/workflows/vitrine.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  curar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Escolher os mais vendidos
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+        run: python scripts/curar_vitrine.py
+      - name: Salvar
+        run: |
+          git config user.name "radar-de-preco[bot]"
+          git config user.email "radar-de-preco@users.noreply.github.com"
+          git add data/vitrine.json data/execucao.json
+          if git diff --cached --quiet; then echo "Nada mudou."; else
+            git commit -m "vitrine: mais vendidos $(date -u +'%Y-%m-%d')"
+            git pull --rebase -X theirs origin main
+            git push
+          fi

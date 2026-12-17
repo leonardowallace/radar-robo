@@ -1,6 +1,6 @@
 # Radar de Preço · robô
 
-Robô que mantém a vitrine do [Radar de Preço](https://radar.kotsu.com.br) atualizada: descobre ofertas do Mercado Livre pela API oficial, confere os preços 4 vezes por dia e fica só com os maiores descontos de cada categoria (até 1.000 produtos).
+Robô que mantém a vitrine do [Radar de Preço](https://radar.kotsu.com.br) atualizada. Desde dez/2026 a vitrine mostra os **mais vendidos de cada categoria** do Mercado Livre, escolhidos todo dia pela API oficial (`scripts/curar_vitrine.py`), sem preço: o ML passou a bloquear a consulta de ofertas para este app. Os scripts de preço continuam aqui para quando o app for certificado.
 
 - `data/catalogo.json` — produtos cadastrados (o painel do site edita este arquivo).
 - `data/produtos.json` — preços, fotos e histórico, gerados pelo robô.

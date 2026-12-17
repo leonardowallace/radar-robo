@@ -17,7 +17,6 @@ try {
     if ($Descobrir) { $env:MODO = "diario"; $env:POR_DIA = "20"; $env:PRAZO_MIN = "20"; python scripts/descobrir_produtos.py }
     python scripts/atualizar_precos.py
     python scripts/podar_catalogo.py
-    python scripts/montar_vitrine.py
     git add data/
     git diff --cached --quiet
     if ($LASTEXITCODE -ne 0) {

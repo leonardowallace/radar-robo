@@ -48,7 +48,6 @@ jobs:
       - run: python scripts/atualizar_precos.py
       # mantém só os maiores descontos de cada categoria, no máximo 1000 produtos
       - run: python scripts/podar_catalogo.py
-      - run: python scripts/montar_vitrine.py
       - name: Salvar
         if: always()
         run: |
