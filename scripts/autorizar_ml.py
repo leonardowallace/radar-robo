@@ -70,11 +70,16 @@ def main() -> None:
     code = urllib.parse.parse_qs(urllib.parse.urlparse(volta).query).get("code", [volta])[0]
     resp = post_token({"grant_type": "authorization_code", "client_id": cid, "client_secret": secret,
                        "code": code, "redirect_uri": redirect})
-    if "refresh_token" not in resp:
-        sys.exit(f"Não deu certo a troca do código: {resp}")
-    TOKEN.write_text(json.dumps({"refresh_token": resp["refresh_token"], "user_id": resp.get("user_id")}),
-                     encoding="utf-8")
-    print("Token salvo em local/token.json (não sobe para o GitHub).")
+    if "access_token" not in resp:
+        # nunca imprimir tokens: só o código e a mensagem do erro
+        sys.exit(f"Não deu certo a troca do código: {resp.get('erro')} {str(resp.get('detalhe'))[:200]}")
+    if "refresh_token" in resp:
+        TOKEN.write_text(json.dumps({"refresh_token": resp["refresh_token"], "user_id": resp.get("user_id")}),
+                         encoding="utf-8")
+        print("Token salvo em local/token.json (não sobe para o GitHub).")
+    else:
+        print("ATENÇÃO: o ML não mandou refresh token. No ML Developers > Radar de Preço > Editar,")
+        print("marque o fluxo 'Refresh Token' (e 'offline_access', se aparecer), salve e rode este .bat de novo.")
     req = urllib.request.Request(f"{API}/products/MLB75984863/items?limit=1",
                                  headers={"Authorization": f"Bearer {resp['access_token']}"})
     try:
