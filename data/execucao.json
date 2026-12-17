@@ -1,24 +1,40 @@
 {
-  "executado_em": "2026-12-17T11:53:54+00:00",
-  "metodo": "cartão do link curto + catálogo (/products), 4 em paralelo",
-  "cadastrados": 516,
-  "atualizados": 0,
-  "indisponiveis": 0,
-  "falhas": 516,
-  "pelo_cartao": 0,
-  "sem_afiliado": 516,
-  "erros": {
-    "ofertas_403": 501,
-    "404": 15
-  },
-  "diagnostico": {
-    "erro_exemplo": {
-      "status": 403,
-      "produto": "MLB62099324",
-      "error": null,
-      "message": "At least one policy returned UNAUTHORIZED.",
-      "cause": null,
-      "code": "PA_UNAUTHORIZED_RESULT_FROM_POLICIES"
+  "executado_em": "2026-12-17T12:46:09+00:00",
+  "metodo": "curadoria pelos mais vendidos (sem preço)",
+  "na_vitrine": 192,
+  "temas": {
+    "natal": {
+      "categorias": 20,
+      "produtos": 24
+    },
+    "casa": {
+      "categorias": 35,
+      "produtos": 24
+    },
+    "tecnologia": {
+      "categorias": 23,
+      "produtos": 24
+    },
+    "ferramentas": {
+      "categorias": 30,
+      "produtos": 24
+    },
+    "moda-beleza": {
+      "categorias": 28,
+      "produtos": 24
+    },
+    "saude-esportes": {
+      "categorias": 29,
+      "produtos": 24
+    },
+    "lazer-kids": {
+      "categorias": 28,
+      "produtos": 24
+    },
+    "arte-pintura": {
+      "categorias": 23,
+      "produtos": 24
     }
-  }
+  },
+  "precos": "desligados: o ML bloqueia a consulta de ofertas para este app (403 PolicyAgent)"
 }
