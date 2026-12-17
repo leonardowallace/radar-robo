@@ -9,7 +9,10 @@ de usuário a consulta volta a funcionar. Este script:
   4. testa a consulta de ofertas e diz se passou.
 Uso: python scripts/autorizar_ml.py   (ou local\\autorizar-ml.bat)
 """
+import base64
+import hashlib
 import json
+import secrets
 import os
 import sys
 import urllib.parse
@@ -61,15 +64,19 @@ def main() -> None:
         print("(é um endereço https, por exemplo https://radar.kotsu.com.br).")
         redirect = input("Cole a URI de redirect aqui e aperte Enter: ").strip()
         gravar_env("ML_REDIRECT_URI", redirect)
+    # PKCE (recomendado pelo ML e exigido quando ligado no app): segredo de uso único por autorização
+    verifier = secrets.token_urlsafe(64)[:96]
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
     url = ("https://auth.mercadolivre.com.br/authorization?" +
-           urllib.parse.urlencode({"response_type": "code", "client_id": cid, "redirect_uri": redirect}))
+           urllib.parse.urlencode({"response_type": "code", "client_id": cid, "redirect_uri": redirect,
+                                   "code_challenge": challenge, "code_challenge_method": "S256"}))
     print("\nAbrindo a autorização no navegador. Entre na sua conta e clique em Permitir.")
     print("Depois o ML leva você para o endereço de redirect (a página pode até dar erro, tudo bem).")
     webbrowser.open(url)
     volta = input("\nCopie o ENDEREÇO COMPLETO da barra do navegador e cole aqui: ").strip()
     code = urllib.parse.parse_qs(urllib.parse.urlparse(volta).query).get("code", [volta])[0]
     resp = post_token({"grant_type": "authorization_code", "client_id": cid, "client_secret": secret,
-                       "code": code, "redirect_uri": redirect})
+                       "code": code, "redirect_uri": redirect, "code_verifier": verifier})
     if "access_token" not in resp:
         # nunca imprimir tokens: só o código e a mensagem do erro
         sys.exit(f"Não deu certo a troca do código: {resp.get('erro')} {str(resp.get('detalhe'))[:200]}")
