@@ -1,5 +1,5 @@
 {
-  "executado_em": "2026-12-17T12:46:09+00:00",
+  "executado_em": "2026-12-18T15:20:14+00:00",
   "metodo": "curadoria pelos mais vendidos (sem preço)",
   "na_vitrine": 192,
   "temas": {
@@ -8,11 +8,11 @@
       "produtos": 24
     },
     "casa": {
-      "categorias": 35,
+      "categorias": 34,
       "produtos": 24
     },
     "tecnologia": {
-      "categorias": 23,
+      "categorias": 15,
       "produtos": 24
     },
     "ferramentas": {
@@ -20,11 +20,11 @@
       "produtos": 24
     },
     "moda-beleza": {
-      "categorias": 28,
+      "categorias": 27,
       "produtos": 24
     },
     "saude-esportes": {
-      "categorias": 29,
+      "categorias": 27,
       "produtos": 24
     },
     "lazer-kids": {
